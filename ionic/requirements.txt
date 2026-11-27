@@ -1,0 +1,5 @@
+numpy>=1.24,<2.1
+scipy>=1.10,<1.14
+numba==0.60.0
+sympy==1.14.0
+PyCrystalField @ git+https://github.com/asche1/PyCrystalField.git@de5abbfbb70e53c60dd758c4ee1a3246663c8460

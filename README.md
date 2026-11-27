@@ -30,6 +30,23 @@ python plot.py --data results --output results/figures
 
 The complete calculation regenerates the band paths, density of states, Fermi surface, and BCS solution under `results/`. To recompute only the superconducting response from the archived quadrature, run `python calculate.py bcs`. To regenerate the electronic data separately, use `python calculate.py bands` or `python calculate.py surface`. The surface stage uses a 24-cell initial mesh and four successive refinements, an effective resolution of 384 per direction. The BCS calculation uses 8,192 logarithmic bins for the field scan and the full quadrature for the coexistence field, magnetization, and stability limits.
 
+## Uranium crystal fields and fractional parentage
+
+With Python 3.10–3.12, the ionic calculation can be regenerated separately.
+
+```sh
+python -m pip install -r ionic/requirements.txt
+python calculate.py ionic
+```
+
+The input [ligand geometry](data/ionic/ligands.json) gives the eight Te positions relative to U and their point charges. Its lattice constants set the ionic bond lengths. The [crystal-field calculation](ionic/crystal_field.py) diagonalizes the uranium 5f² ³H₄ and 5f³ ⁴I₉/₂ multiplets using [PyCrystalField](https://doi.org/10.1107/S160057672001554X).
+
+The archived [levels and wavefunctions](data/ionic/crystal_field.json) give excitation energies in meV and ground-state amplitudes in ascending $m_J$ along the crystallographic c axis. In the lowest doublet, $|+_c\rangle$ has positive $\langle J_c\rangle$ and $|-_c\rangle$ is its time-reversed partner. This convention gives the signed g factors (−3.06382, 0.88739, 2.44391) along (a,b,c) used in the [band calculation](parameters.json).
+
+[The fractional-parentage calculation](ionic/fractional_parentage.py) obtains the reduced coefficient +√7/3 for the 5f³ ⁴I → 5f² ³H channel from the stretched determinants and uses Clebsch–Gordan coefficients to resolve the electron spin and orbital. This coefficient agrees with the [tabulated coefficient of fractional parentage](https://doi.org/10.5281/zenodo.10700966). The [saved tensor](data/ionic/lsj_tensor.npz) stores ⟨5f²,M₂|f(m_l,spin)|5f³,M₃⟩ in the array `tensor` with axes M₂ = −4,…,4, M₃ = −9/2,…,9/2, m_l = −3,…,3 and spin (↑,↓) along c.
+
+Projection onto the crystal-field ground states gives the [seven real-orbital matrices](data/ionic/fractional_parentage.json). An entry in row s and column τ is ⟨5f²|f(orbital,τ)|5f³,s⟩, with rows (+c,−c), columns (↑,↓), and complex numbers stored as `[real, imag]`. Its complex conjugate gives the electron-addition matrix element for the same labels. Regenerated files go to `results/ionic/`.
+
 ## Conventions
 
 - `parameters.json` gives energies and effective hoppings in eV. The six hybridization amplitudes already contain the uniform boson amplitude. The standalone conduction band uses its own zero of chemical potential. The hybridized model uses the separately listed chemical potential and fluctuation energy.
